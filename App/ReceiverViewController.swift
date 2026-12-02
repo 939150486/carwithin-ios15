@@ -2647,7 +2647,7 @@ extension ReceiverViewController {
         guard offersInstrumentQRImport else { return [] }
         var rows: [SettingsRow] = []
         #if !targetEnvironment(macCatalyst)
-        if DataScannerViewController.isSupported {
+        if #available(iOS 16.0, *), DataScannerViewController.isSupported {
             rows.append(.action(CWL("扫码仪表二维码（实验）"), icon: ("qrcode.viewfinder", .systemBlue)) { [unowned self] in
                 self.scanInstrumentQR()
             })
@@ -2660,6 +2660,7 @@ extension ReceiverViewController {
     }
 
     #if !targetEnvironment(macCatalyst)
+    @available(iOS 16.0, *)
     private func scanInstrumentQR() {
         guard offersInstrumentQRImport else { return }
         let output = outputMode
@@ -4108,6 +4109,7 @@ extension ReceiverViewController: PHPickerViewControllerDelegate {
 }
 
 #if !targetEnvironment(macCatalyst)
+@available(iOS 16.0, *)
 private final class InstrumentQRScannerViewController: UIViewController, DataScannerViewControllerDelegate {
     private let scanner = DataScannerViewController(recognizedDataTypes: [.barcode(symbologies: [.qr])],
                                                     isGuidanceEnabled: true)
