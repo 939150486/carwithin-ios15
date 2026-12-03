@@ -45,9 +45,19 @@ struct NinebotVehicleKeyStore {
         let status = SecItemCopyMatching(query as CFDictionary, &result)
         if status == errSecItemNotFound { return Record() }
         guard status == errSecSuccess else { throw Failure.system(status) }
-        guard let data = result as? Data,
-              let record = try? JSONDecoder().decode(Record.self, from: data),
-              [record.confirmedKey, record.pendingKey].allSatisfy({ $0 == nil || $0!.count == 32 || $0!.count == 16 })
+        guard let data = result as? Data else { throw Failure.invalidRecord }
+        let record: Record
+        do {
+            record = try JSONDecoder().decode(Record.self, from: data)
+        } catch {
+            throw Failure.invalidRecord
+        }
+        func isValidKeyLength(_ key: Data?) -> Bool {
+            guard let key else { return true }
+            return key.count == 32 || key.count == 16
+        }
+        guard isValidKeyLength(record.confirmedKey),
+              isValidKeyLength(record.pendingKey)
         else { throw Failure.invalidRecord }
         return record
     }
